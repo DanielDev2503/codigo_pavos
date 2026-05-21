@@ -1,0 +1,142 @@
+<div class="mb-6">
+  <h2 class="text-2xl font-bold text-slate-800">Dashboard General</h2>
+  <p class="text-slate-500">Resumen de evaluaciones de bienestar animal</p>
+</div>
+
+<!-- Mensaje de Éxito -->
+<div *ngIf="mensajeExito" class="bg-emerald-100 border-l-4 border-emerald-500 text-emerald-700 p-4 mb-6 rounded shadow-sm transition-all">
+  <p class="font-bold">¡Éxito!</p>
+  <p>{{ mensajeExito }}</p>
+</div>
+
+<!-- Estado de carga -->
+<div *ngIf="cargando" class="flex justify-center items-center p-8 bg-white rounded-xl mb-6 shadow-sm border border-slate-100">
+  <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-600"></div>
+  <span class="ml-3 text-slate-500 font-medium">Sincronizando con Firebase...</span>
+</div>
+
+<!-- Resumen -->
+<div *ngIf="!cargando" class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+  <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 flex items-center">
+    <div class="bg-blue-100 p-4 rounded-full text-blue-600 mr-4">
+      <i class="fas fa-tractor text-xl"></i>
+    </div>
+    <div>
+      <p class="text-sm font-medium text-slate-500">Granjas Registradas</p>
+      <p class="text-2xl font-bold text-slate-800">{{ estadisticas.totalGranjas }}</p>
+    </div>
+  </div>
+  
+  <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 flex items-center">
+    <div class="bg-purple-100 p-4 rounded-full text-purple-600 mr-4">
+      <i class="fas fa-clipboard-check text-xl"></i>
+    </div>
+    <div>
+      <p class="text-sm font-medium text-slate-500">Evaluaciones Totales</p>
+      <p class="text-2xl font-bold text-slate-800">{{ estadisticas.totalEvaluaciones }}</p>
+    </div>
+  </div>
+
+  <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 flex items-center">
+    <div class="bg-emerald-100 p-4 rounded-full text-emerald-600 mr-4">
+      <i class="fas fa-star text-xl"></i>
+    </div>
+    <div>
+      <p class="text-sm font-medium text-slate-500">Promedio General</p>
+      <p class="text-2xl font-bold text-slate-800">{{ estadisticas.promedioGeneral | number:'1.0-1' }}%</p>
+    </div>
+  </div>
+
+  <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 flex items-center">
+    <div class="bg-yellow-100 p-4 rounded-full text-yellow-600 mr-4">
+      <i class="fas fa-medal text-xl"></i>
+    </div>
+    <div>
+      <p class="text-sm font-medium text-slate-500">Granjas Excelentes</p>
+      <p class="text-2xl font-bold text-slate-800">{{ estadisticas.excelente }}</p>
+    </div>
+  </div>
+</div>
+
+<!-- Filtros -->
+<div class="flex flex-col md:flex-row items-start md:items-end gap-4 mb-6 p-4 bg-slate-50 rounded-xl border border-slate-200">
+  <div class="flex-1 min-w-0">
+    <label class="block text-sm font-medium text-slate-600 mb-1">Granja</label>
+    <select [(ngModel)]="selectedGranjaId" class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 bg-white">
+      <option value="">Todas las granjas</option>
+      <option *ngFor="let g of granjas" [value]="g.id">{{ g.nombre }}</option>
+    </select>
+  </div>
+  <div>
+    <label class="block text-sm font-medium text-slate-600 mb-1">Desde</label>
+    <input type="date" [(ngModel)]="startDate" class="p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 bg-white"/>
+  </div>
+  <div>
+    <label class="block text-sm font-medium text-slate-600 mb-1">Hasta</label>
+    <input type="date" [(ngModel)]="endDate" class="p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 bg-white"/>
+  </div>
+  <div class="flex gap-2">
+    <button type="button" (click)="aplicarFiltros()" class="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors font-medium">
+      Aplicar
+    </button>
+    <button type="button" (click)="resetFilters()" class="px-4 py-2 bg-slate-300 text-slate-800 rounded-lg hover:bg-slate-400 transition-colors font-medium">
+      Limpiar
+    </button>
+  </div>
+</div>
+
+<!-- Tabla de Evaluaciones -->
+<div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden mb-8">
+  <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+    <h3 class="text-lg font-bold text-slate-800">Evaluaciones Recientes</h3>
+    <a routerLink="/granjas" class="text-emerald-600 hover:text-emerald-700 text-sm font-medium">Ver Granjas</a>
+  </div>
+  <div class="p-0">
+    <table class="w-full text-left border-collapse">
+      <thead>
+        <tr class="bg-slate-50 text-slate-500 text-sm border-b border-slate-100">
+          <th class="p-4 font-medium">Granja</th>
+          <th class="p-4 font-medium">Fecha</th>
+          <th class="p-4 font-medium">Clasificación</th>
+          <th class="p-4 font-medium text-right">Módulos</th>
+          <th class="p-4 font-medium text-right">Total</th>
+          <th class="p-4 font-medium text-center">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let ev of filteredEvaluaciones.slice().reverse().slice(0, 10)" class="border-b border-slate-50 hover:bg-slate-50 transition-colors">
+          <td class="p-4 font-medium text-slate-800">{{ obtenerNombreGranja(ev.granjaId) }}</td>
+          <td class="p-4 text-slate-500">{{ ev.fecha | date:'dd/MM/yyyy HH:mm' }}</td>
+          <td class="p-4">
+            <span [ngClass]="{
+              'bg-emerald-100 text-emerald-800': ev.clasificacionFinal === 'Excelente bienestar',
+              'bg-blue-100 text-blue-800': ev.clasificacionFinal === 'Alto bienestar',
+              'bg-yellow-100 text-yellow-800': ev.clasificacionFinal === 'Medio bienestar',
+              'bg-red-100 text-red-800': ev.clasificacionFinal === 'Bajo bienestar'
+            }" class="px-2 py-1 text-xs font-bold rounded-full">
+              {{ ev.clasificacionFinal }}
+            </span>
+          </td>
+          <td class="p-4 text-right">
+            <div *ngIf="ev.puntajesPorModulo" class="text-xs flex flex-col gap-1 items-end">
+               <span *ngFor="let m of ev.puntajesPorModulo | keyvalue" class="bg-slate-100 px-2 py-1 rounded text-slate-600 w-max">{{ m.key.split(':')[0] }}: <strong>{{ m.value | number:'1.0-1' }}%</strong></span>
+            </div>
+          </td>
+          <td class="p-4 text-right font-bold text-lg" [ngClass]="{'text-emerald-600': ev.puntajeTotal >= 90, 'text-red-600': ev.puntajeTotal < 50}">
+            {{ ev.puntajeTotal | number:'1.0-1' }}%
+          </td>
+          <td class="p-4 text-center">
+            <button (click)="verEvaluacion(ev.id)" class="text-slate-400 hover:text-emerald-600 mr-3 transition-colors" title="Ver"><i class="fas fa-eye"></i></button>
+            <button (click)="editarEvaluacion(ev.id)" class="text-slate-400 hover:text-blue-600 mr-3 transition-colors" title="Editar"><i class="fas fa-edit"></i></button>
+            <button (click)="eliminarEvaluacion(ev.id)" class="text-slate-400 hover:text-red-600 transition-colors" title="Eliminar"><i class="fas fa-trash"></i></button>
+          </td>
+        </tr>
+        <tr *ngIf="filteredEvaluaciones.length === 0">
+          <td colspan="6" class="p-8 text-center text-slate-500">
+            No hay evaluaciones que coincidan con los filtros seleccionados.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
