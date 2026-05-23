@@ -1,0 +1,211 @@
+<div class="ia-reports-container">
+  <!-- Encabezado de la página -->
+  <div class="page-header mb-6">
+    <div class="flex items-center gap-3">
+      <div class="ia-icon-circle">
+        <i class="fas fa-robot text-white"></i>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-slate-800">Análisis y Recomendaciones con IA</h2>
+        <p class="text-slate-500 text-sm">Auditoría veterinaria y plan de acción automatizado mediante inteligencia artificial</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+    
+    <!-- Panel Izquierdo: Selección y Configuración -->
+    <div class="flex flex-col gap-6 lg:col-span-1">
+      
+      <!-- Card: Selector de Evaluación -->
+      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+        <h3 class="text-sm font-bold text-slate-700 mb-3 uppercase tracking-wider">
+          <i class="fas fa-clipboard-list mr-2 text-primary"></i>Seleccionar Evaluación
+        </h3>
+        
+        <div class="form-group mb-4">
+          <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Evaluación Reciente</label>
+          <select (change)="onSelectEvaluacion($event)" class="w-full bg-slate-50 border border-slate-200 p-3 rounded-lg text-sm">
+            <option value="">-- Selecciona una evaluación --</option>
+            @for (ev of filteredEvaluaciones; track ev.id) {
+              <option [value]="ev.id">
+                {{ obtenerNombreGranja(ev.granjaId) }} &bull; {{ ev.fecha | date:'dd/MM/yyyy' }} ({{ ev.puntajeTotal | number:'1.0-1' }}%)
+              </option>
+            }
+          </select>
+        </div>
+
+        @if (selectedEvaluacion) {
+          <div class="selected-meta bg-slate-50 p-4 rounded-lg border border-slate-150">
+            <div class="meta-item mb-2">
+              <span class="meta-label">Granja:</span>
+              <strong class="meta-value">{{ obtenerNombreGranja(selectedEvaluacion.granjaId) }}</strong>
+            </div>
+            <div class="meta-item mb-2">
+              <span class="meta-label">Fecha:</span>
+              <span class="meta-value">{{ selectedEvaluacion.fecha | date:'dd/MM/yyyy HH:mm' }}</span>
+            </div>
+            <div class="meta-item mb-2">
+              <span class="meta-label">Puntaje Global:</span>
+              <span class="meta-value font-black" [ngClass]="{
+                'text-emerald-600': selectedEvaluacion.puntajeTotal >= 90,
+                'text-blue-600': selectedEvaluacion.puntajeTotal >= 75 && selectedEvaluacion.puntajeTotal < 90,
+                'text-yellow-600': selectedEvaluacion.puntajeTotal >= 50 && selectedEvaluacion.puntajeTotal < 75,
+                'text-red-600': selectedEvaluacion.puntajeTotal < 50
+              }">{{ selectedEvaluacion.puntajeTotal | number:'1.0-1' }}%</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Clasificación:</span>
+              <span class="meta-value text-xs font-bold bg-slate-200 px-2 py-0.5 rounded text-slate-700">
+                {{ selectedEvaluacion.clasificacionFinal }}
+              </span>
+            </div>
+          </div>
+        }
+      </div>
+
+    </div>
+
+    <!-- Panel Derecho: Visualizador de Reporte -->
+    <div class="lg:col-span-2">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden min-h-[450px] flex flex-col">
+        
+        <!-- Cabecera del visualizador -->
+        <div class="p-5 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center flex-wrap gap-4">
+          <div class="flex items-center gap-3 flex-wrap">
+            <div>
+              <h3 class="font-bold text-slate-800">Auditoría Clínica Avícola</h3>
+              <p class="text-slate-400 text-xs">Reporte detallado y plan de bioseguridad estructurado</p>
+            </div>
+            @if (reporteHtml && !cargandoReporte && fuenteReporte) {
+              @if (fuenteReporte === 'gemini') {
+                <span class="flex items-center gap-1.5 px-3 py-1 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-250 rounded-full">
+                  <i class="fas fa-sparkles text-emerald-500"></i>
+                  <span>Gemini 2.5 Flash</span>
+                </span>
+              } @else {
+                <span class="flex items-center gap-1.5 px-3 py-1 text-xs font-bold text-amber-700 bg-amber-50 border border-amber-250 rounded-full" [title]="errorDetalleReporte || 'Motor local'">
+                  <i class="fas fa-exclamation-triangle text-amber-550"></i>
+                  <span>Motor Local (Reglas)</span>
+                </span>
+              }
+            }
+          </div>
+          
+          <div class="flex items-center gap-2">
+            @if (reporteHtml && !cargandoReporte) {
+              <button (click)="copiarReporte()" class="btn-action-tool" title="Copiar al Portapapeles">
+                <i class="fas" [ngClass]="copiadoExitoso ? 'fa-check text-emerald-600' : 'fa-copy'"></i>
+                <span>{{ copiadoExitoso ? 'Copiado' : 'Copiar' }}</span>
+              </button>
+              <button (click)="imprimirReporte()" class="btn-action-tool" title="Imprimir Reporte">
+                <i class="fas fa-print"></i> <span>Imprimir</span>
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Cuerpo del visualizador -->
+        <div class="flex-1 p-6 relative">
+          
+          <!-- Aviso de contingencia local detallado -->
+          @if (fuenteReporte === 'local' && errorDetalleReporte && reporteHtml && !cargandoReporte) {
+            <div class="mb-5 bg-amber-55/40 border-l-4 border-amber-550 p-4 rounded-r-lg text-amber-800 text-xs shadow-sm flex items-start gap-3">
+              <i class="fas fa-exclamation-triangle text-amber-600 text-base mt-0.5 animate-pulse"></i>
+              <div class="flex-1">
+                <span class="font-bold block mb-1 text-slate-800">Nota de Sistema: Se activó el Motor de Contingencia Local</span>
+                <span class="text-slate-600 block mb-2">Google Gemini 2.5 Flash no respondió como se esperaba. Se generaron las recomendaciones de forma autónoma a través del motor lógico local.</span>
+                <details class="text-[10px] text-slate-500 cursor-pointer">
+                  <summary class="font-bold hover:text-slate-700 outline-none">Ver detalles técnicos del error</summary>
+                  <pre class="mt-1 bg-amber-50/50 p-2 rounded border border-amber-100 overflow-x-auto whitespace-pre-wrap font-mono">{{ errorDetalleReporte }}</pre>
+                </details>
+              </div>
+            </div>
+          }
+          
+          <!-- Estado: No seleccionado -->
+          @if (!selectedEvaluacion && !cargandoReporte) {
+            <div class="placeholder-state flex flex-col items-center justify-center h-full text-center py-12">
+              <div class="placeholder-icon mb-4">
+                <i class="fas fa-microchip text-slate-300"></i>
+              </div>
+              <h4 class="font-bold text-slate-700 text-lg mb-1">Esperando Datos de Entrada</h4>
+              <p class="text-slate-400 text-sm max-w-sm">
+                Selecciona una evaluación de granja en el panel de control izquierdo para iniciar el análisis clínico.
+              </p>
+            </div>
+          }
+
+          <!-- Estado: Seleccionado listo para generar -->
+          @if (selectedEvaluacion && !reporteHtml && !cargandoReporte) {
+            <div class="start-state flex flex-col items-center justify-center h-full text-center py-12">
+              <div class="placeholder-icon mb-4 animated-pulse">
+                <i class="fas fa-robot text-primary/80"></i>
+              </div>
+              <h4 class="font-bold text-slate-700 text-lg mb-2">Análisis de Bienestar Listo</h4>
+              <p class="text-slate-400 text-sm max-w-md mb-6">
+                El sistema TurkeySmart procesará los 22 indicadores del lote avícola, analizando desviaciones clínicas y calculando el plan de bioseguridad.
+              </p>
+              <button (click)="generarReporte()" class="bg-primary text-white hover:bg-emphasis btn-target px-8 py-3 rounded-xl shadow-lg flex items-center gap-2">
+                <i class="fas fa-play"></i> Iniciar Análisis con IA
+              </button>
+            </div>
+          }
+
+          <!-- Estado: Cargando -->
+          @if (cargandoReporte) {
+            <div class="loading-state flex flex-col items-center justify-center h-full py-12">
+              <div class="spinner-circle mb-6">
+                <i class="fas fa-sync-alt animate-spin text-3xl text-primary"></i>
+              </div>
+              <h4 class="font-bold text-slate-800 text-lg mb-2">Generando Reporte Inteligente...</h4>
+              <p class="text-slate-400 text-sm text-center max-w-md animate-pulse">
+                Analizando tasas de mortalidad, estado de cojeras y climatización del galpón. Redactando plan de acción veterinario...
+              </p>
+              
+              <!-- Simulación de Shimmer -->
+              <div class="shimmer-lines-wrapper w-full mt-8 max-w-xl space-y-3">
+                <div class="shimmer-line h-4 w-3/4 bg-slate-100 rounded"></div>
+                <div class="shimmer-line h-4 w-full bg-slate-100 rounded"></div>
+                <div class="shimmer-line h-4 w-5/6 bg-slate-100 rounded"></div>
+                <div class="shimmer-line h-4 w-2/3 bg-slate-100 rounded"></div>
+              </div>
+            </div>
+          }
+
+          <!-- Estado: Error -->
+          @if (errorReporte) {
+            <div class="bg-red-50 border border-red-200 text-red-800 p-5 rounded-xl flex items-start gap-3">
+              <i class="fas fa-exclamation-triangle text-red-600 text-lg mt-0.5"></i>
+              <div>
+                <h4 class="font-bold mb-1">Error en la Operación</h4>
+                <p class="text-sm">{{ errorReporte }}</p>
+                <button (click)="generarReporte()" class="mt-4 bg-red-600 hover:bg-red-700 text-white font-bold py-1.5 px-4 rounded text-xs">
+                  Reintentar Generación
+                </button>
+              </div>
+            </div>
+          }
+
+          <!-- Estado: Reporte Listo (Se inyecta el HTML compilado) -->
+          @if (reporteHtml && !cargandoReporte) {
+            <div class="printable-area report-content-styled" [innerHTML]="reporteHtml"></div>
+          }
+
+        </div>
+        
+        <!-- Footer del visualizador -->
+        @if (reporteHtml && !cargandoReporte) {
+          <div class="p-4 border-t border-slate-100 bg-slate-50 text-center text-xs text-slate-400 flex items-center justify-between">
+            <span>Auditado por TurkeySmart IA</span>
+            <button (click)="generarReporte()" class="text-emphasis hover:underline font-bold" style="min-height: auto; padding: 4px;">
+              <i class="fas fa-sync-alt mr-1"></i> Regenerar Reporte
+            </button>
+          </div>
+        }
+
+      </div>
+    </div>
+
+  </div>
+</div>

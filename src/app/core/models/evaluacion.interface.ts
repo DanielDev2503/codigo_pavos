@@ -11,6 +11,9 @@ export interface Pregunta {
   puntajeSeleccionado?: 100 | 55 | 20 | 0 | null | 'N/A';
   observaciones?: string;
   evidenciasUrl?: string[];
+  valorCalculado?: string;
+  totalMuestreado?: number;
+  afectadosMuestreado?: number;
 }
 
 export interface CategoriaEvaluacion {

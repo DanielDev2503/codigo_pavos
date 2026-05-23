@@ -1,3 +1,116 @@
-/* You can add global styles to this file, and also import other style files */
-
 @import 'tailwindcss';
+
+@theme {
+  --color-primary: #1A365D;
+  --color-emphasis: #2B6CB0;
+  --color-text-dark: #2D3748;
+  --color-bg-slate: #F7FAFC;
+  --color-alert-red: #E53E3E;
+  
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  --color-primary: #1A365D;
+  --color-emphasis: #2B6CB0;
+  --color-text-dark: #2D3748;
+  --color-bg-slate: #F7FAFC;
+  --color-alert-red: #E53E3E;
+  
+  --font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* Global Styles & Accessibility Refinements */
+body {
+  font-family: var(--font-family);
+  background-color: var(--color-bg-slate);
+  color: var(--color-text-dark);
+  font-size: 1rem;
+  line-height: 1.6;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Ensure elastic units for typography to allow easy browser zoom */
+h1 { font-size: 2.25rem; }
+h2 { font-size: 1.75rem; }
+h3 { font-size: 1.25rem; }
+p, select, input, textarea, button { font-size: 1rem; }
+
+/* Interactive touch target rules (min 12px padding for HMI) */
+button, 
+.btn-target {
+  padding: 12px 20px;
+  min-height: 48px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: all 0.2s ease-in-out;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="date"],
+select,
+textarea {
+  padding: 12px;
+  min-height: 44px;
+  border-radius: 8px;
+  border: 1px solid #CBD5E1;
+  background-color: #FFFFFF;
+  color: var(--color-text-dark);
+  outline: none;
+  transition: all 0.2s ease-in-out;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--color-emphasis);
+  box-shadow: 0 0 0 3px rgba(43, 108, 176, 0.15);
+}
+
+/* Interactive elements should explicitly have pointer cursor */
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* Dynamic field validation styling */
+.is-valid {
+  border-color: #10B981 !important;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15) !important;
+}
+
+.is-invalid {
+  border-color: var(--color-alert-red) !important;
+  box-shadow: 0 0 0 3px rgba(229, 62, 62, 0.15) !important;
+}
+
+/* Custom Scrollbar for better UI experience */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-bg-slate);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}

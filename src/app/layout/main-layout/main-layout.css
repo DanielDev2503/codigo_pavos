@@ -1,0 +1,343 @@
+.layout-wrapper {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: var(--color-bg-slate);
+}
+
+/* Header superior principal */
+.top-header {
+  height: 70px;
+  background-color: #FFFFFF;
+  border-bottom: 1px solid #E2E8F0;
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+}
+
+/* Marca de la aplicación */
+.brand-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+
+.brand-logo {
+  width: 36px;
+  height: 36px;
+  background-color: var(--color-primary);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 6px rgba(26, 54, 93, 0.15);
+}
+
+.brand-logo i {
+  font-size: 1.15rem;
+}
+
+.brand-text-wrapper {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-title {
+  font-size: 1.25rem;
+  font-weight: 850;
+  color: var(--color-primary);
+  margin: 0;
+  line-height: 1.2;
+  letter-spacing: -0.3px;
+}
+
+.brand-tagline {
+  font-size: 0.65rem;
+  color: var(--color-emphasis);
+  font-weight: 700;
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Navegación de Escritorio */
+.desktop-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  color: #4A5568;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  border-radius: 6px;
+  min-height: 40px;
+  transition: all 0.2s ease-in-out;
+  box-sizing: border-box;
+}
+
+.nav-link:hover {
+  background-color: #F8FAFC;
+  color: var(--color-primary);
+}
+
+.nav-link.active {
+  background-color: rgba(43, 108, 176, 0.08);
+  color: var(--color-emphasis);
+}
+
+.nav-icon {
+  font-size: 0.95rem;
+}
+
+/* Sección derecha (Perfil e Inicio) */
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.user-profile-display {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-right: 1px solid #E2E8F0;
+  padding-right: 20px;
+}
+
+.profile-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: #EDF2F7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.profile-avatar i {
+  font-size: 1rem;
+  color: #718096;
+}
+
+.profile-info-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.welcome-text {
+  font-size: 0.85rem;
+  color: var(--color-text-dark);
+  line-height: 1.3;
+}
+
+.profile-role {
+  font-size: 0.7rem;
+  color: #718096;
+}
+
+.btn-logout-top {
+  background-color: transparent;
+  border: 1px solid #CBD5E1;
+  color: #4A5568;
+  padding: 6px 14px !important;
+  font-size: 0.8125rem !important;
+  min-height: 36px !important;
+  border-radius: 6px;
+  font-weight: 700;
+  transition: all 0.2s ease-in-out;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn-logout-top:hover {
+  background-color: var(--color-alert-red);
+  border-color: var(--color-alert-red);
+  color: #FFFFFF;
+  box-shadow: 0 2px 4px rgba(229, 62, 62, 0.2);
+}
+
+/* Botón Hamburguesa Móvil */
+.mobile-toggle-btn {
+  display: none;
+  background: transparent;
+  border: none;
+  font-size: 1.25rem;
+  color: var(--color-primary);
+  cursor: pointer;
+  padding: 8px !important;
+  min-height: 44px !important;
+  width: 44px;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Área de contenido */
+.content-body {
+  flex: 1;
+  padding: 32px;
+  box-sizing: border-box;
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* Menú móvil desplegable */
+.mobile-nav-dropdown {
+  display: none;
+}
+
+/* Media Queries para diseño responsivo */
+@media (max-width: 992px) {
+  .desktop-nav {
+    display: none;
+  }
+  
+  .user-profile-display {
+    display: none;
+  }
+  
+  .mobile-toggle-btn {
+    display: flex;
+  }
+  
+  .top-header {
+    padding: 0 20px;
+  }
+
+  .mobile-nav-dropdown {
+    display: flex;
+    flex-direction: column;
+    background-color: #FFFFFF;
+    border-bottom: 1px solid #E2E8F0;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    position: absolute;
+    top: 70px;
+    left: 0;
+    right: 0;
+    z-index: 45;
+    animation: slideDown 0.25s ease-out;
+  }
+  
+  .mobile-nav {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 20px;
+    gap: 4px;
+  }
+  
+  .mobile-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    color: #4A5568;
+    text-decoration: none;
+    font-weight: 600;
+    border-radius: 8px;
+    min-height: 48px; /* Área táctil idónea */
+    transition: all 0.2s ease;
+  }
+  
+  .mobile-nav-link:hover, 
+  .mobile-nav-link.active {
+    background-color: #F7FAFC;
+    color: var(--color-emphasis);
+  }
+  
+  .mobile-profile-section {
+    padding: 16px 20px 24px;
+    border-top: 1px solid #EDF2F7;
+    background-color: #F8FAFC;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .profile-info-mobile {
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .profile-name-mobile {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--color-text-dark);
+    margin: 0;
+  }
+  
+  .profile-role-mobile {
+    font-size: 0.75rem;
+    color: #718096;
+    margin: 2px 0 0 0;
+  }
+  
+  .btn-logout-mobile {
+    width: 100%;
+    background-color: transparent;
+    border: 1px solid #CBD5E1;
+    color: #E53E3E;
+    padding: 12px !important;
+    font-size: 0.875rem !important;
+    min-height: 48px !important;
+    border-radius: 8px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  
+  .btn-logout-mobile:hover {
+    background-color: #FEE2E2;
+    border-color: #FCA5A5;
+  }
+}
+
+@media (max-width: 480px) {
+  .logout-text {
+    display: none;
+  }
+  
+  .btn-logout-top {
+    width: 36px;
+    height: 36px;
+    padding: 0 !important;
+    border-radius: 50%;
+  }
+  
+  .content-body {
+    padding: 16px;
+  }
+}
+
+@keyframes slideDown {
+  from {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}

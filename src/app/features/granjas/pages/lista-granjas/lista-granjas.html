@@ -1,84 +1,131 @@
-<div class="mb-6 flex justify-between items-center">
-  <h2 class="text-2xl font-bold text-slate-800">Directorio de Granjas</h2>
-  <button *ngIf="!mostrarFormulario" (click)="abrirFormulario()" 
-          class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg font-medium transition-colors shadow-sm">
-    <i class="fas fa-plus"></i> Nueva Granja
-  </button>
-  <button *ngIf="mostrarFormulario" (click)="cerrarFormulario()" 
-          class="bg-slate-600 hover:bg-slate-700 text-white px-4 py-2 rounded-lg font-medium transition-colors shadow-sm">
-    <i class="fas fa-times"></i> Cancelar
-  </button>
+<div class="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+  <div>
+    <h2 class="text-2xl font-black text-slate-800">Directorio de Instalaciones Avícolas</h2>
+    <p class="text-slate-500 text-sm">Administración de granjas de pavos y registro de capacidad productiva</p>
+  </div>
+  
+  @if (!mostrarFormulario) {
+    <button (click)="abrirFormulario()" 
+            class="bg-primary text-white hover:bg-emphasis btn-target w-full sm:w-auto shadow-sm">
+      <i class="fas fa-plus"></i> Registrar Nueva Granja
+    </button>
+  } @else {
+    <button (click)="cerrarFormulario()" 
+            class="bg-slate-600 hover:bg-slate-700 text-white btn-target w-full sm:w-auto shadow-sm">
+      <i class="fas fa-times"></i> Cancelar Registro
+    </button>
+  }
 </div>
 
 <!-- Mensaje de Éxito -->
-<div *ngIf="mensajeExito" class="bg-emerald-100 border-l-4 border-emerald-500 text-emerald-700 p-4 mb-6 rounded shadow-sm transition-all">
-  <p class="font-bold">¡Éxito!</p>
-  <p>{{ mensajeExito }}</p>
-</div>
+@if (mensajeExito) {
+  <div class="bg-emerald-50 border-l-4 border-emerald-500 text-emerald-800 p-4 mb-6 rounded shadow-sm flex items-center gap-2">
+    <i class="fas fa-check-circle text-emerald-600 text-lg"></i>
+    <p class="font-medium">{{ mensajeExito }}</p>
+  </div>
+}
 
 <!-- Estado de carga -->
-<div *ngIf="cargando" class="flex justify-center items-center p-8 bg-slate-50 rounded-xl mb-6">
-  <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-600"></div>
-  <span class="ml-3 text-slate-500 font-medium">Sincronizando con Firebase...</span>
-</div>
+@if (cargando) {
+  <div class="flex justify-center items-center p-12 bg-white rounded-xl mb-6 border border-slate-100 shadow-sm">
+    <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
+    <span class="ml-3 text-slate-600 font-semibold">Cargando instalaciones desde Firebase...</span>
+  </div>
+}
 
 <!-- Formulario para Nueva Granja -->
-<div *ngIf="mostrarFormulario" class="bg-white rounded-xl p-6 shadow-sm mb-8 border border-emerald-100">
-  <h3 class="text-lg font-semibold text-slate-800 mb-4">{{ modoEdicion ? 'Editar Granja' : 'Registrar Nueva Granja' }}</h3>
-  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-    <div>
-      <label class="block text-sm font-medium text-slate-600 mb-1">Nombre</label>
-      <input type="text" [(ngModel)]="nuevaGranja.nombre" class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" placeholder="Ej. Granja El Sol">
-    </div>
-    <div>
-      <label class="block text-sm font-medium text-slate-600 mb-1">Ubicación</label>
-      <input type="text" [(ngModel)]="nuevaGranja.ubicacion" class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" placeholder="Ej. Cundinamarca">
-    </div>
-    <div>
-      <label class="block text-sm font-medium text-slate-600 mb-1">Dueño / Encargado</label>
-      <input type="text" [(ngModel)]="nuevaGranja.dueno" class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" placeholder="Ej. Juan Pérez">
-    </div>
-    <div>
-      <label class="block text-sm font-medium text-slate-600 mb-1">Capacidad (Aves)</label>
-      <input type="number" [(ngModel)]="nuevaGranja.capacidad" class="w-full p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" placeholder="Ej. 5000">
-    </div>
-  </div>
-  <div class="mt-4 flex justify-end">
-    <button (click)="guardarGranja()" 
-            [disabled]="!nuevaGranja.nombre || !nuevaGranja.ubicacion || !nuevaGranja.capacidad"
-            class="bg-emerald-600 disabled:bg-slate-300 text-white px-6 py-2 rounded-lg font-medium transition-colors">
-      {{ modoEdicion ? 'Actualizar Granja' : 'Guardar Granja' }}
-    </button>
-  </div>
-</div>
-
-<!-- Lista de Granjas -->
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-  <div *ngFor="let granja of granjas" class="bg-white rounded-xl p-6 shadow-sm border border-slate-200 hover:shadow-md hover:border-emerald-200 transition-all relative">
-    <div class="absolute top-4 right-4 flex gap-2">
-      <button (click)="editarGranja(granja)" class="text-slate-400 hover:text-emerald-600 transition-colors" title="Editar"><i class="fas fa-edit"></i></button>
-      <button (click)="eliminarGranja(granja.id)" class="text-slate-400 hover:text-red-500 transition-colors" title="Eliminar"><i class="fas fa-trash"></i></button>
-    </div>
-    <div class="flex justify-between items-start mb-4 pr-16">
-      <div>
-        <h3 class="text-xl font-bold text-slate-800">{{ granja.nombre }}</h3>
-        <p class="text-sm text-slate-500"><i class="fas fa-map-marker-alt mr-1"></i>{{ granja.ubicacion }}</p>
-        <p class="text-sm text-slate-500 mt-1"><i class="fas fa-user mr-1"></i>{{ granja.dueno || 'Sin asignar' }}</p>
+@if (mostrarFormulario) {
+  <div class="bg-white rounded-xl p-6 shadow-md mb-8 border border-slate-150 animate-fade-in">
+    <h3 class="text-lg font-bold text-slate-800 mb-4 border-b pb-2">
+      {{ modoEdicion ? 'Actualizar Información de Granja' : 'Registrar Nueva Instalación Avícola' }}
+    </h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="form-field-group">
+        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Nombre Comercial</label>
+        <input type="text" [(ngModel)]="nuevaGranja.nombre" class="w-full" placeholder="Ej. Granja El Sol">
+      </div>
+      <div class="form-field-group">
+        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Ubicación Geográfica</label>
+        <input type="text" [(ngModel)]="nuevaGranja.ubicacion" class="w-full" placeholder="Ej. Fusagasugá, Cundinamarca">
+      </div>
+      <div class="form-field-group">
+        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Operario / Encargado</label>
+        <input type="text" [(ngModel)]="nuevaGranja.dueno" class="w-full" placeholder="Ej. Carlos Mendoza">
+      </div>
+      <div class="form-field-group">
+        <label class="block text-xs font-bold text-slate-600 uppercase mb-1">Capacidad Alojamiento (Aves)</label>
+        <input type="number" [(ngModel)]="nuevaGranja.capacidad" class="w-full" placeholder="Ej. 6500">
       </div>
     </div>
-    <div class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2 py-1 rounded-full inline-block mb-4">
-      {{ granja.capacidad | number }} aves
-    </div>
     
-    <div class="border-t border-slate-100 pt-4 mt-2">
-      <button (click)="evaluarGranja(granja.id)" class="w-full border-2 border-emerald-600 text-emerald-600 hover:bg-emerald-50 font-medium py-2 rounded-lg transition-colors">
-        Realizar Evaluación
+    <div class="mt-6 flex justify-end gap-3 border-t pt-4">
+      <button (click)="cerrarFormulario()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 btn-target">
+        Cancelar
+      </button>
+      <button (click)="guardarGranja()" 
+              [disabled]="!nuevaGranja.nombre || !nuevaGranja.ubicacion || !nuevaGranja.capacidad"
+              class="bg-primary hover:bg-emphasis text-white disabled:bg-slate-250 disabled:text-slate-400 btn-target shadow-sm">
+        {{ modoEdicion ? 'Actualizar Cambios' : 'Registrar Granja' }}
       </button>
     </div>
   </div>
+}
 
-  <div *ngIf="granjas.length === 0 && !mostrarFormulario" class="col-span-full bg-slate-50 border-2 border-dashed border-slate-300 rounded-xl p-8 text-center">
-    <i class="fas fa-tractor text-4xl text-slate-300 mb-3"></i>
-    <p class="text-slate-500">No hay granjas registradas. ¡Agrega la primera para comenzar!</p>
-  </div>
+<!-- Lista de Granjas -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+  @for (granja of granjas; track granja.id) {
+    <div class="farm-card bg-white rounded-xl p-6 shadow-sm border border-slate-200 hover:shadow-md transition-all relative flex flex-col justify-between">
+      
+      <!-- Botones de Control de la Tarjeta -->
+      <div class="absolute top-4 right-4 flex gap-2">
+        <button (click)="editarGranja(granja)" class="action-btn text-slate-400 hover:text-emphasis" title="Editar Instalación">
+          <i class="fas fa-edit"></i>
+        </button>
+        <button (click)="eliminarGranja(granja.id)" class="action-btn text-slate-400 hover:text-red-650" title="Eliminar Instalación">
+          <i class="fas fa-trash-alt"></i>
+        </button>
+      </div>
+
+      <div class="mb-5 pr-14">
+        <h3 class="text-xl font-bold text-slate-800 leading-tight mb-2">{{ granja.nombre }}</h3>
+        
+        <div class="flex flex-col gap-1.5 text-slate-500 text-sm">
+          <span class="flex items-center gap-2">
+            <i class="fas fa-map-marker-alt text-slate-400 text-xs w-4"></i> {{ granja.ubicacion }}
+          </span>
+          <span class="flex items-center gap-2">
+            <i class="fas fa-user-tie text-slate-400 text-xs w-4"></i> {{ granja.dueno || 'Operador sin asignar' }}
+          </span>
+          <span class="flex items-center gap-2">
+            <i class="fas fa-calendar-alt text-slate-400 text-xs w-4"></i> Registrada: {{ granja.fechaRegistro | date:'dd/MM/yyyy' }}
+          </span>
+        </div>
+      </div>
+
+      <div class="mt-auto border-t border-slate-100 pt-4 flex flex-col gap-3">
+        <div class="flex justify-between items-center">
+          <span class="text-xs font-bold text-slate-450 uppercase tracking-wide">Capacidad de Alojamiento</span>
+          <span class="bg-blue-50 text-blue-800 text-xs font-black px-2.5 py-1 rounded-full border border-blue-150">
+            {{ granja.capacidad | number }} aves
+          </span>
+        </div>
+        
+        <button (click)="evaluarGranja(granja.id)" class="w-full border-2 border-primary text-primary hover:bg-slate-50/50 font-bold py-3 rounded-lg transition-colors min-h-[48px] flex items-center justify-center gap-2">
+          <i class="fas fa-clipboard-list"></i> Realizar Evaluación de Bienestar
+        </button>
+      </div>
+
+    </div>
+  } @empty {
+    @if (!cargando && !mostrarFormulario) {
+      <div class="col-span-full bg-slate-50 border-2 border-dashed border-slate-250 rounded-xl p-12 text-center">
+        <i class="fas fa-tractor text-5xl text-slate-300 mb-4 block"></i>
+        <h3 class="text-lg font-bold text-slate-700 mb-1">Sin Granjas en el Sistema</h3>
+        <p class="text-slate-500 mb-4 max-w-md mx-auto">No hay instalaciones avícolas registradas. Registre su primera granja para comenzar con las evaluaciones de bienestar animal.</p>
+        <button (click)="abrirFormulario()" class="bg-primary text-white hover:bg-emphasis btn-target">
+          <i class="fas fa-plus"></i> Registrar Primera Granja
+        </button>
+      </div>
+    }
+  }
 </div>

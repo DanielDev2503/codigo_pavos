@@ -1,0 +1,100 @@
+<div class="login-container">
+  <div class="login-card">
+    <div class="login-header">
+      <div class="logo-circle">
+        <i class="fas fa-kiwi-bird text-3xl text-emerald-400"></i>
+      </div>
+      <h1 class="brand-name">TurkeySmart</h1>
+      <p class="brand-subtitle">Gestión y Evaluación de Granjas de Pavos</p>
+    </div>
+
+    <!-- Mensaje de error general -->
+    @if (errorMessage) {
+      <div class="alert alert-danger" role="alert" id="login-error">
+        <i class="fas fa-exclamation-triangle mr-2"></i>
+        <span>{{ errorMessage }}</span>
+      </div>
+    }
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form" novalidate>
+      <!-- Campo Correo -->
+      <div class="form-group">
+        <label for="email" class="form-label">Correo Electrónico</label>
+        <div class="input-wrapper">
+          <i class="fas fa-envelope input-icon"></i>
+          <input 
+            type="email" 
+            id="email" 
+            formControlName="email"
+            class="form-control"
+            [ngClass]="{
+              'is-valid': isValidField('email'),
+              'is-invalid': isInvalidField('email')
+            }"
+            placeholder="operario@turkeysmart.com"
+            autocomplete="email"
+          />
+        </div>
+        @if (isInvalidField('email')) {
+          <span class="field-error-text" id="email-error">
+            <i class="fas fa-times-circle mr-1"></i> {{ getFieldError('email') }}
+          </span>
+        }
+      </div>
+
+      <!-- Campo Contraseña -->
+      <div class="form-group">
+        <label for="password" class="form-label">Contraseña</label>
+        <div class="input-wrapper">
+          <i class="fas fa-lock input-icon"></i>
+          <input 
+            type="password" 
+            id="password" 
+            formControlName="password"
+            class="form-control"
+            [ngClass]="{
+              'is-valid': isValidField('password'),
+              'is-invalid': isInvalidField('password')
+            }"
+            placeholder="••••••••"
+            autocomplete="current-password"
+          />
+        </div>
+        @if (isInvalidField('password')) {
+          <span class="field-error-text" id="password-error">
+            <i class="fas fa-times-circle mr-1"></i> {{ getFieldError('password') }}
+          </span>
+        }
+      </div>
+
+      <!-- Botón de Envío -->
+      <button 
+        type="submit" 
+        [disabled]="loginForm.invalid || cargando"
+        class="btn-submit"
+        id="btn-login-submit"
+      >
+        @if (cargando) {
+          <i class="fas fa-spinner animate-spin mr-2"></i> Cargando...
+        } @else {
+          <i class="fas fa-sign-in-alt mr-2"></i> Iniciar Sesión
+        }
+      </button>
+    </form>
+
+    <!-- Credenciales de demostración -->
+    <div class="demo-credentials">
+      <p class="demo-title">
+        <i class="fas fa-info-circle"></i> Credenciales de Acceso Demo:
+      </p>
+      <div class="demo-details">
+        <div><strong>Correo:</strong> <code>admin@turkeysmart.com</code></div>
+        <div><strong>Contraseña:</strong> <code>admin123</code></div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="login-footer">
+    <p>&copy; 2026 TurkeySmart &bull; Sistema de Control Avícola e Industrial</p>
+  </div>
+</div>

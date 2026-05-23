@@ -33,6 +33,9 @@ export class DashboardComponent implements OnInit {
     alto: 0,
     medio: 0,
     bajo: 0,
+    capacidadTotal: 0,
+    mortalidadPromedio: 0,
+    alertasCriticas: 0
   };
 
   cargando = true;
@@ -49,10 +52,13 @@ export class DashboardComponent implements OnInit {
 
   cargarDatos() {
     this.cargando = true;
+    
+    // Obtener granjas y calcular estadísticas asociadas
     this.granjasService.obtenerGranjas().subscribe({
       next: (g) => {
         this.granjas = g;
         this.estadisticas.totalGranjas = g.length;
+        this.estadisticas.capacidadTotal = g.reduce((acc, item) => acc + (item.capacidad || 0), 0);
         this.cdr.detectChanges();
       },
       error: (err) => {
@@ -61,6 +67,7 @@ export class DashboardComponent implements OnInit {
       }
     });
 
+    // Obtener evaluaciones e implementar KPIs analíticos
     this.granjasService.obtenerEvaluaciones().subscribe({
       next: (evals) => {
         this.evaluaciones = evals;
@@ -92,6 +99,7 @@ export class DashboardComponent implements OnInit {
       ev = ev.filter(v => new Date(v.fecha) <= end);
     }
     this.filteredEvaluaciones = ev;
+    this.calcularEstadisticas(ev);
   }
 
   resetFilters() {
@@ -106,7 +114,12 @@ export class DashboardComponent implements OnInit {
     this.estadisticas.alto = 0;
     this.estadisticas.medio = 0;
     this.estadisticas.bajo = 0;
+    this.estadisticas.alertasCriticas = 0;
+    
     let sumaPuntajes = 0;
+    let totalMortalidades = 0;
+    let evalsConMortalidad = 0;
+
     evals.forEach(ev => {
       sumaPuntajes += ev.puntajeTotal || 0;
       switch (ev.clasificacionFinal) {
@@ -123,8 +136,61 @@ export class DashboardComponent implements OnInit {
           this.estadisticas.bajo++;
           break;
       }
+
+      // Alertas críticas (Bajo bienestar o fallas en variables biológicas graves)
+      let tieneAlerta = false;
+      if (ev.clasificacionFinal === 'Bajo bienestar' || ev.puntajeTotal < 50) {
+        tieneAlerta = true;
+      }
+
+      ev.categorias.forEach(cat => {
+        cat.preguntas.forEach(preg => {
+          // Pregunta 22: Mortalidad
+          if (preg.id === '22' && preg.puntajeSeleccionado !== undefined && preg.puntajeSeleccionado !== null) {
+            let val = 0;
+            if (preg.observaciones && preg.observaciones.includes('Valor calculado:')) {
+              const match = preg.observaciones.match(/Valor calculado:\s*([\d\.]+)%/);
+              if (match) {
+                val = parseFloat(match[1]);
+              } else {
+                val = this.mapPuntajeMortalidad(preg.puntajeSeleccionado);
+              }
+            } else {
+              val = this.mapPuntajeMortalidad(preg.puntajeSeleccionado);
+            }
+            totalMortalidades += val;
+            evalsConMortalidad++;
+            
+            // Si el puntaje en mortalidad es 0 (mortalidad > 5%)
+            if (preg.puntajeSeleccionado === 0 || (preg.puntajeSeleccionado as any) === '0') {
+              tieneAlerta = true;
+            }
+          }
+
+          // Otras fallas biológicas críticas: cojeras (16), enfermos (17), cojeras (15) o cojeras (A20/A21) en 0 pts
+          if ((preg.id === '15' || preg.id === '16' || preg.id === '17' || preg.id === '18') && (preg.puntajeSeleccionado === 0 || (preg.puntajeSeleccionado as any) === '0')) {
+            tieneAlerta = true;
+          }
+        });
+      });
+
+      if (tieneAlerta) {
+        this.estadisticas.alertasCriticas++;
+      }
     });
+
     this.estadisticas.promedioGeneral = evals.length ? sumaPuntajes / evals.length : 0;
+    this.estadisticas.mortalidadPromedio = evalsConMortalidad > 0 ? (totalMortalidades / evalsConMortalidad) : 0;
+  }
+
+  private mapPuntajeMortalidad(puntaje: any): number {
+    switch (Number(puntaje)) {
+      case 100: return 1.5;  // <= 3% con registros (promedio)
+      case 55: return 2.0;   // <= 3% sin registros (promedio)
+      case 20: return 4.0;   // 3% - 5% (promedio)
+      case 0: return 6.5;    // > 5% (promedio)
+      default: return 0;
+    }
   }
 
   obtenerNombreGranja(id: string): string {

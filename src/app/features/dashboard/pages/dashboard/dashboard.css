@@ -1,0 +1,71 @@
+.kpi-card {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid #E2E8F0;
+}
+
+.kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(26, 54, 93, 0.08);
+  border-color: rgba(43, 108, 176, 0.2);
+}
+
+.kpi-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  transition: transform 0.3s ease;
+}
+
+.kpi-card:hover .kpi-icon {
+  transform: scale(1.05);
+}
+
+table {
+  border-spacing: 0;
+}
+
+thead th {
+  border-bottom: 2px solid #E2E8F0;
+}
+
+tbody tr {
+  transition: background-color 0.15s ease-in-out;
+}
+
+tbody tr:nth-child(even) {
+  background-color: var(--color-bg-slate);
+}
+
+tbody tr:hover {
+  background-color: #EDF2F7 !important;
+}
+
+/* Touch areas for table action buttons */
+td button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s ease-in-out;
+}
+
+td button:hover {
+  background-color: #E2E8F0;
+}
+
+td button:active {
+  transform: scale(0.95);
+}
+
+/* Scrollbar styling for table container */
+.overflow-x-auto {
+  scrollbar-width: thin;
+  scrollbar-color: #CBD5E1 transparent;
+}

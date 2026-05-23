@@ -1,32 +1,89 @@
-<div class="min-h-screen bg-slate-50 flex flex-col md:flex-row">
-  <!-- Sidebar -->
-  <aside class="w-full md:w-64 bg-slate-900 text-white flex flex-col">
-    <div class="p-6 border-b border-slate-800">
-      <h1 class="text-2xl font-bold text-emerald-400">PavoCare</h1>
-      <p class="text-slate-400 text-sm mt-1">Evaluación de Bienestar</p>
-    </div>
-    
-    <nav class="flex-1 p-4 space-y-2">
-      <a routerLink="/dashboard" routerLinkActive="bg-emerald-600 text-white" 
-         class="block px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-800 transition-colors">
-        <i class="fas fa-chart-pie mr-3"></i> Dashboard
-      </a>
+<div class="layout-wrapper">
+  
+  <!-- Header / Barra de Navegación Superior -->
+  <header class="top-header">
+    <div class="header-left">
+      <!-- Botón Hamburguesa para Móviles -->
+      <button (click)="toggleMobileMenu()" class="mobile-toggle-btn" [attr.aria-expanded]="mobileMenuOpen" aria-label="Abrir Menú de Navegación">
+        <i class="fas" [ngClass]="mobileMenuOpen ? 'fa-times' : 'fa-bars'"></i>
+      </button>
       
-      <a routerLink="/granjas" routerLinkActive="bg-emerald-600 text-white" 
-         class="block px-4 py-3 rounded-lg text-slate-300 hover:bg-slate-800 transition-colors">
-        <i class="fas fa-tractor mr-3"></i> Mis Granjas
-      </a>
-    </nav>
-    
-    <div class="p-4 border-t border-slate-800 text-sm text-slate-500">
-      &copy; 2026 ICA Pavos
-    </div>
-  </aside>
+      <!-- Marca corporativa -->
+      <div class="brand-brand">
+        <div class="brand-logo">
+          <i class="fas fa-kiwi-bird text-emerald-400"></i>
+        </div>
+        <div class="brand-text-wrapper">
+          <span class="brand-title">TurkeySmart</span>
+          <span class="brand-tagline">HMI Industrial</span>
+        </div>
+      </div>
 
-  <!-- Main content -->
-  <main class="flex-1 overflow-y-auto">
-    <div class="p-4 md:p-8">
-      <router-outlet></router-outlet>
+      <!-- Enlaces de navegación principal para escritorio -->
+      <nav class="desktop-nav">
+        <a routerLink="/dashboard" routerLinkActive="active" class="nav-link">
+          <i class="fas fa-chart-pie nav-icon"></i> Dashboard
+        </a>
+        <a routerLink="/granjas" routerLinkActive="active" class="nav-link">
+          <i class="fas fa-tractor nav-icon"></i> Directorio de Granjas
+        </a>
+        <a routerLink="/reportes-ia" routerLinkActive="active" class="nav-link">
+          <i class="fas fa-robot nav-icon"></i> Análisis con IA
+        </a>
+      </nav>
     </div>
+
+    <!-- Perfil del usuario y control de sesión -->
+    @if (usuario) {
+      <div class="header-right">
+        <div class="user-profile-display">
+          <div class="profile-avatar">
+            <i class="fas fa-user-shield text-slate-300"></i>
+          </div>
+          <div class="profile-info-text">
+            <span class="welcome-text">Hola, <strong>{{ usuario.nombre }}</strong></span>
+            <span class="profile-role">Operario / Evaluador</span>
+          </div>
+        </div>
+        <button (click)="logout()" class="btn-logout-top" title="Cerrar Sesión">
+          <i class="fas fa-sign-out-alt"></i> <span class="logout-text">Salir</span>
+        </button>
+      </div>
+    }
+  </header>
+
+  <!-- Menú móvil desplegable vertical -->
+  @if (mobileMenuOpen) {
+    <div class="mobile-nav-dropdown">
+      <nav class="mobile-nav">
+        <a routerLink="/dashboard" routerLinkActive="active" (click)="closeMobileMenu()" class="mobile-nav-link">
+          <i class="fas fa-chart-pie nav-icon"></i> Dashboard
+        </a>
+        <a routerLink="/granjas" routerLinkActive="active" (click)="closeMobileMenu()" class="mobile-nav-link">
+          <i class="fas fa-tractor nav-icon"></i> Directorio de Granjas
+        </a>
+        <a routerLink="/reportes-ia" routerLinkActive="active" (click)="closeMobileMenu()" class="mobile-nav-link">
+          <i class="fas fa-robot nav-icon"></i> Análisis con IA
+        </a>
+      </nav>
+      
+      @if (usuario) {
+        <div class="mobile-profile-section">
+          <div class="profile-info-mobile">
+            <p class="profile-name-mobile">{{ usuario.nombre }}</p>
+            <p class="profile-role-mobile">Operario / Evaluador</p>
+          </div>
+          <button (click)="logout(); closeMobileMenu()" class="btn-logout-mobile">
+            <i class="fas fa-sign-out-alt mr-2"></i> Salir del Sistema
+          </button>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Área de Contenido Principal -->
+  <main class="content-body">
+    <router-outlet></router-outlet>
   </main>
+  
 </div>

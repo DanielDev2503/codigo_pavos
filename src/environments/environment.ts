@@ -1,5 +1,6 @@
 export const environment = {
   production: false,
+  geminiApiKey: "AIzaSyBzZq531x_Rkibr8j4_hQsLjZvmI-8TeCQ",
   firebase: {
     apiKey: "AIzaSyB0X7JPxAPySE7ISHWnGKXHoj7B4KerrRk",
     authDomain: "bd-pavos.firebaseapp.com",
